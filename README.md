@@ -59,13 +59,13 @@ A production-grade, local microservices architecture demonstrating the circuit b
 - **Helm**: Kubernetes package manager (**v3.0+**)
 - **curl**: API testing
 - **jq**: JSON processing
-- **hey** (optional): Load testing tool
+- **k6** (optional): Load testing tool
 
 ### Installation
 
 ```bash
 # macOS
-brew install kind kubectl helm jq hey
+brew install kind kubectl helm jq k6
 
 # Linux
 # Install Docker, then:

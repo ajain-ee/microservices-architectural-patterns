@@ -17,7 +17,7 @@ command -v jq && echo "✓ jq installed" || echo "✗ jq missing"
 
 ```bash
 # macOS
-brew install kind kubectl helm jq hey
+brew install kind kubectl helm jq k6
 
 # Linux (Ubuntu/Debian)
 # Install Docker first, then:

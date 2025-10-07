@@ -199,7 +199,7 @@ circuit-breaker-enterprise/
     ├── build-images.sh       # Build Docker images
     ├── deploy-apps.sh        # Deploy services
     ├── test-apis.sh          # API testing
-    ├── load-test.sh          # Load testing (hey)
+    ├── load-test.sh          # Load testing (k6)
     ├── chaos-test.sh         # Chaos testing
     ├── port-forward.sh       # Dashboard access
     └── cleanup.sh            # Remove everything
