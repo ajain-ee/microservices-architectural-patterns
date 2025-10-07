@@ -1,0 +1,64 @@
+# Custom values for Kiali Helm chart
+# Override default settings for local Kind deployment
+
+# Authentication strategy (anonymous for demo)
+auth:
+  strategy: anonymous
+
+# Deployment configuration
+deployment:
+  service_type: ClusterIP
+
+  # Resource limits
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 200m
+      memory: 512Mi
+
+# External services configuration
+external_services:
+  # Prometheus integration
+  prometheus:
+    url: http://prometheus-server.observability:80
+
+  # Jaeger tracing integration
+  tracing:
+    enabled: true
+    in_cluster_url: http://jaeger-query.observability:16686
+    use_grpc: false
+    namespace_selector: true
+
+  # Grafana integration
+  grafana:
+    enabled: true
+    in_cluster_url: http://grafana.observability:80
+    url: http://localhost:3000
+
+  # Istio configuration
+  istio:
+    config_map_name: istio
+    istio_sidecar_injector_config_map_name: istio-sidecar-injector
+    istiod_deployment_name: istiod
+    url_service_version: http://istiod.istio-system:15014/version
+
+# Kiali server configuration
+server:
+  web_root: /kiali
+
+  # Metrics configuration
+  metrics_enabled: true
+  metrics_port: 9090
+
+  # Enable observability features
+  observability:
+    metrics:
+      enabled: true
+    tracing:
+      enabled: true
+
+# Login token signing key (for demo)
+login_token:
+  signing_key: kiali-secret-key

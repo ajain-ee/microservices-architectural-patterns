@@ -1,0 +1,38 @@
+---
+apiVersion: telemetry.istio.io/v1alpha1
+kind: Telemetry
+metadata:
+  name: default-tracing
+  namespace: default
+spec:
+  tracing:
+  - providers:
+    - name: jaeger
+    randomSamplingPercentage: 100.0
+    customTags:
+      circuit_breaker_state:
+        literal:
+          value: "unknown"
+---
+apiVersion: telemetry.istio.io/v1alpha1
+kind: Telemetry
+metadata:
+  name: default-metrics
+  namespace: default
+spec:
+  metrics:
+  - providers:
+    - name: prometheus
+    overrides:
+    - match:
+        metric: REQUEST_COUNT
+      tagOverrides:
+        response_code:
+          value: "response.code"
+        circuit_breaker:
+          value: "unknown"
+    - match:
+        metric: REQUEST_DURATION
+      tagOverrides:
+        response_code:
+          value: "response.code"

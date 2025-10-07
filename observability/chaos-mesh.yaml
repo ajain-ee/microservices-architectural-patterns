@@ -1,0 +1,82 @@
+---
+# Chaos Mesh PodChaos experiment to simulate backend pod failures
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata:
+  name: backend-pod-failure
+  namespace: default
+spec:
+  action: pod-failure
+  mode: one
+  duration: "30s"
+  selector:
+    namespaces:
+    - default
+    labelSelectors:
+      app: backend
+  scheduler:
+    cron: "@every 5m"
+---
+# Chaos Mesh NetworkChaos to simulate network delays
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: backend-network-delay
+  namespace: default
+spec:
+  action: delay
+  mode: one
+  selector:
+    namespaces:
+    - default
+    labelSelectors:
+      app: backend
+  delay:
+    latency: "500ms"
+    correlation: "50"
+    jitter: "100ms"
+  duration: "60s"
+  scheduler:
+    cron: "@every 10m"
+---
+# Chaos Mesh HTTPChaos to simulate HTTP errors
+apiVersion: chaos-mesh.org/v1alpha1
+kind: HTTPChaos
+metadata:
+  name: backend-http-error
+  namespace: default
+spec:
+  mode: one
+  selector:
+    namespaces:
+    - default
+    labelSelectors:
+      app: backend
+  target: Request
+  port: 8081
+  path: "/api/backend"
+  abort: true
+  duration: "30s"
+  scheduler:
+    cron: "@every 15m"
+---
+# Chaos Mesh StressChaos to simulate CPU stress
+apiVersion: chaos-mesh.org/v1alpha1
+kind: StressChaos
+metadata:
+  name: backend-cpu-stress
+  namespace: default
+spec:
+  mode: one
+  selector:
+    namespaces:
+    - default
+    labelSelectors:
+      app: backend
+  stressors:
+    cpu:
+      workers: 2
+      load: 80
+  duration: "60s"
+  scheduler:
+    cron: "@every 20m"

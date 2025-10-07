@@ -1,0 +1,64 @@
+# Custom values for Jaeger Helm chart
+# Override default settings for local Kind deployment
+
+# Use all-in-one deployment (simpler for local testing)
+allInOne:
+  enabled: true
+  image: jaegertracing/all-in-one
+  tag: latest
+
+  # Resource limits
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 200m
+      memory: 512Mi
+
+  # Service configuration
+  service:
+    type: ClusterIP
+    # OTLP gRPC port
+    otlpGrpc:
+      name: otlp-grpc
+      port: 4317
+
+  # Enable sampling
+  extraEnv:
+  - name: COLLECTOR_ZIPKIN_HOST_PORT
+    value: ":9411"
+  - name: COLLECTOR_OTLP_ENABLED
+    value: "true"
+  - name: COLLECTOR_OTLP_GRPC_HOST_PORT
+    value: ":4317"
+
+# Disable individual components (using all-in-one)
+agent:
+  enabled: false
+
+collector:
+  enabled: false
+  service:
+    zipkin:
+      port: 9411
+
+query:
+  enabled: false
+
+# Storage configuration (use memory for simplicity)
+storage:
+  type: memory
+
+# Disable Cassandra
+provisionDataStore:
+  cassandra: false
+  elasticsearch: false
+
+# Cassandra settings (disabled)
+cassandra:
+  enabled: false
+
+# Elasticsearch settings (disabled)
+elasticsearch:
+  enabled: false

@@ -1,0 +1,81 @@
+# Custom values for Grafana Helm chart
+# Override default settings for local Kind deployment
+
+# Admin password
+adminPassword: admin
+
+# Service configuration
+service:
+  type: ClusterIP
+  port: 80
+
+# Disable persistence for local testing
+persistence:
+  enabled: false
+
+# Resource limits
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 200m
+    memory: 512Mi
+
+# Datasources configuration
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+    - name: Prometheus
+      type: prometheus
+      url: http://prometheus-server.observability:80
+      access: proxy
+      isDefault: true
+      jsonData:
+        timeInterval: 5s
+
+# Dashboard providers
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+    - name: 'istio'
+      orgId: 1
+      folder: 'Istio'
+      type: file
+      disableDeletion: false
+      editable: true
+      options:
+        path: /var/lib/grafana/dashboards/istio
+
+# Pre-import Istio dashboards
+dashboards:
+  istio:
+    istio-mesh:
+      gnetId: 7639
+      revision: 205
+      datasource: Prometheus
+    istio-service:
+      gnetId: 7636
+      revision: 205
+      datasource: Prometheus
+    istio-workload:
+      gnetId: 7630
+      revision: 205
+      datasource: Prometheus
+    istio-performance:
+      gnetId: 11829
+      revision: 205
+      datasource: Prometheus
+    istio-control-plane:
+      gnetId: 7645
+      revision: 205
+      datasource: Prometheus
+
+# Enable anonymous access for demo (disable in production)
+grafana.ini:
+  auth.anonymous:
+    enabled: false
+  server:
+    root_url: http://localhost:3000

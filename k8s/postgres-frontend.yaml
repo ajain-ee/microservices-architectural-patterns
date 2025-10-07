@@ -1,0 +1,120 @@
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-frontend-pvc
+  namespace: default
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  storageClassName: standard
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-frontend-config
+  namespace: default
+data:
+  POSTGRES_DB: frontend_db
+  POSTGRES_USER: frontend_user
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: postgres-frontend-secret
+  namespace: default
+type: Opaque
+stringData:
+  POSTGRES_PASSWORD: frontend_pass
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-frontend
+  namespace: default
+  labels:
+    app: postgres-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-frontend
+  template:
+    metadata:
+      labels:
+        app: postgres-frontend
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:15-alpine
+        ports:
+        - containerPort: 5432
+          name: postgres
+        env:
+        - name: POSTGRES_DB
+          valueFrom:
+            configMapKeyRef:
+              name: postgres-frontend-config
+              key: POSTGRES_DB
+        - name: POSTGRES_USER
+          valueFrom:
+            configMapKeyRef:
+              name: postgres-frontend-config
+              key: POSTGRES_USER
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-frontend-secret
+              key: POSTGRES_PASSWORD
+        - name: PGDATA
+          value: /var/lib/postgresql/data/pgdata
+        volumeMounts:
+        - name: postgres-storage
+          mountPath: /var/lib/postgresql/data
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          exec:
+            command:
+            - pg_isready
+            - -U
+            - frontend_user
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          exec:
+            command:
+            - pg_isready
+            - -U
+            - frontend_user
+          initialDelaySeconds: 5
+          periodSeconds: 5
+      volumes:
+      - name: postgres-storage
+        persistentVolumeClaim:
+          claimName: postgres-frontend-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-frontend
+  namespace: default
+  labels:
+    app: postgres-frontend
+spec:
+  type: ClusterIP
+  ports:
+  - port: 5432
+    targetPort: 5432
+    protocol: TCP
+    name: postgres
+  selector:
+    app: postgres-frontend

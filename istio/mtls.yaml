@@ -1,0 +1,63 @@
+---
+apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
+  name: default-mtls
+  namespace: default
+spec:
+  mtls:
+    mode: STRICT
+---
+apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
+  name: istio-system-mtls
+  namespace: istio-system
+spec:
+  mtls:
+    mode: STRICT
+---
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: frontend-authz
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: frontend
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals: [ "cluster.local/ns/istio-system/sa/istio-ingressgateway" ]
+    to:
+    - operation:
+        methods: [ "GET", "POST" ]
+        paths: [ "/health", "/auth/token", "/api/frontend", "/api/frontend/*" ]
+  - from:
+    - source:
+        namespaces: [ "istio-system" ]
+    to:
+    - operation:
+        methods: [ "GET", "POST" ]
+        paths: [ "/health", "/auth/token", "/api/frontend", "/api/frontend/*" ]
+---
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: backend-authz
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: backend
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals: [ "cluster.local/ns/default/sa/default" ]
+    to:
+    - operation:
+        methods: [ "GET", "POST" ]
+        paths: [ "/health", "/api/backend", "/api/backend/*" ]
